@@ -1,0 +1,35 @@
+CREDITOS. Tutorial de iniciación de Puerto Bravo
+El mundo de Lishi. https://lishi-lg.github.io
+
+MÚSICA Y SONIDOS AMBIENTALES
+
+La música y los sonidos ambientales de estos audios son parte del juego Puerto Bravo: Ley del Asfalto, de Héctor J. Benítez Corredera (hxebolax).
+Juego: https://github.com/hxebolax/PuertoBravo
+Licencia del juego: Creative Commons Reconocimiento-NoComercial 4.0 Internacional (CC BY-NC 4.0), desde la versión 1.8.5.
+Texto de la licencia: https://creativecommons.org/licenses/by-nc/4.0/legalcode.es
+Estos audios se grabaron cuando el juego se publicaba con licencia MIT (versiones hasta la 1.8.4), y esas copias conservan la MIT.
+La música la compone el propio juego (juego/musica.py). Los ambientes son sonidos propios del juego (data/sonidos/por_defecto). No se usa música de terceros.
+
+CAPÍTULOS Y LO QUE LLEVA CADA UNO
+
+1. audio/01_Bienvenida_a_Puerto_Bravo.ogg. Música: data/musica/exploracion/exploracion_1.mp3. Ambiente: data/sonidos/por_defecto/amb_ciudad.flac
+2. audio/02_La_gran_eleccion.ogg. Música: data/musica/tension/tension_1.mp3. Ambiente: data/sonidos/por_defecto/amb_ciudad.flac
+3. audio/03_Prestigio_y_fama.ogg. Música: data/musica/tension/tension_2.mp3. Ambiente: data/sonidos/por_defecto/amb_ciudad.flac
+4. audio/04_Misiones_e_historias.ogg. Música: data/musica/mar/mar_1.mp3. Ambiente: data/sonidos/por_defecto/amb_puerto.flac
+5. audio/05_La_vida_libre.ogg. Música: data/musica/exploracion/exploracion_2.mp3. Ambiente: data/sonidos/por_defecto/amb_campo.flac
+6. audio/06_Vida_social_y_parejas.ogg. Música: data/musica/noche/noche_1.mp3. Ambiente: data/sonidos/por_defecto/amb_noche.flac
+7. audio/07_Las_opciones.ogg. Música: data/musica/exploracion/exploracion_3.mp3. Ambiente: data/sonidos/por_defecto/amb_ciudad.flac
+8. audio/08_Lo_que_nadie_te_cuenta.ogg. Música: data/musica/mar/mar_2.mp3. Ambiente: data/sonidos/por_defecto/amb_playa.flac
+9. audio/09_Trucos_de_veterana_y_despedida.ogg. Música: data/musica/exploracion/exploracion_4.mp3. Ambiente: data/sonidos/por_defecto/amb_playa.flac
+
+VOZ Y GUION
+
+Narración: voz de Celeste, generada con inteligencia artificial.
+Guion: escrito con ayuda de inteligencia artificial, revisado, corregido y aprobado por Lishi.
+El contenido está verificado contra el juego.
+
+CÓMO SE MEZCLARON
+
+Seis segundos de entrada, ocho de cola, música a -24 dB, ambiente a -30 dB, el fondo bajando con la voz (4:1, ataque 100 ms, recuperación 800 ms), salida de 5 segundos, ogg opus mono a 48 kHz.
+
+Fecha de este documento: 12 de diciembre de 2026.
