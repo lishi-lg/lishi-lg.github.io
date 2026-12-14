@@ -16,11 +16,16 @@ CAPÍTULOS Y LO QUE LLEVA CADA UNO
 2. audio/02_La_gran_eleccion.ogg. Música: data/musica/tension/tension_1.mp3. Ambiente: data/sonidos/por_defecto/amb_ciudad.flac
 3. audio/03_Prestigio_y_fama.ogg. Música: data/musica/tension/tension_2.mp3. Ambiente: data/sonidos/por_defecto/amb_ciudad.flac
 4. audio/04_Misiones_e_historias.ogg. Música: data/musica/mar/mar_1.mp3. Ambiente: data/sonidos/por_defecto/amb_puerto.flac
-5. audio/05_La_vida_libre.ogg. Música: data/musica/exploracion/exploracion_2.mp3. Ambiente: data/sonidos/por_defecto/amb_campo.flac
-6. audio/06_Vida_social_y_parejas.ogg. Música: data/musica/noche/noche_1.mp3. Ambiente: data/sonidos/por_defecto/amb_noche.flac
-7. audio/07_Las_opciones.ogg. Música: data/musica/exploracion/exploracion_3.mp3. Ambiente: data/sonidos/por_defecto/amb_ciudad.flac
-8. audio/08_Lo_que_nadie_te_cuenta.ogg. Música: data/musica/mar/mar_2.mp3. Ambiente: data/sonidos/por_defecto/amb_playa.flac
-9. audio/09_Trucos_de_veterana_y_despedida.ogg. Música: data/musica/exploracion/exploracion_4.mp3. Ambiente: data/sonidos/por_defecto/amb_playa.flac
+5. audio/05_Ganarse_la_vida.ogg. Música: data/musica/exploracion/exploracion_2.mp3. Ambiente: data/sonidos/por_defecto/amb_ciudad.flac
+6. audio/06_El_dia_a_dia.ogg. Música: data/musica/exploracion/exploracion_5.mp3. Ambiente: data/sonidos/por_defecto/amb_campo.flac
+7. audio/07_Vida_social_y_parejas.ogg. Música: data/musica/noche/noche_1.mp3. Ambiente: data/sonidos/por_defecto/amb_noche.flac
+8. audio/08_Las_opciones.ogg. Música: data/musica/exploracion/exploracion_3.mp3. Ambiente: data/sonidos/por_defecto/amb_ciudad.flac
+9. audio/09_La_carretera_y_el_agua.ogg. Música: data/musica/mar/mar_3.mp3. Ambiente: data/sonidos/por_defecto/amb_mar.flac
+10. audio/10_La_familia.ogg. Música: data/musica/noche/noche_3.mp3. Ambiente: data/sonidos/por_defecto/amb_residencial.flac
+11. audio/11_Los_oficios.ogg. Música: data/musica/exploracion/exploracion_6.mp3. Ambiente: data/sonidos/por_defecto/amb_industrial.flac
+12. audio/12_Tus_negocios.ogg. Música: data/musica/menu/menu_3.mp3. Ambiente: data/sonidos/por_defecto/amb_ciudad.flac
+13. audio/13_Lo_que_nadie_te_cuenta.ogg. Música: data/musica/mar/mar_2.mp3. Ambiente: data/sonidos/por_defecto/amb_playa.flac
+14. audio/14_Trucos_de_veterana_y_despedida.ogg. Música: data/musica/exploracion/exploracion_4.mp3. Ambiente: data/sonidos/por_defecto/amb_playa.flac
 
 VOZ Y GUION
 
@@ -32,4 +37,4 @@ CÓMO SE MEZCLARON
 
 Seis segundos de entrada, ocho de cola, música a -24 dB, ambiente a -30 dB, el fondo bajando con la voz (4:1, ataque 100 ms, recuperación 800 ms), salida de 5 segundos, ogg opus mono a 48 kHz.
 
-Fecha de este documento: 12 de diciembre de 2026.
+Fecha de este documento: 14 de diciembre de 2026.
