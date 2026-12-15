@@ -381,3 +381,114 @@ footer {
   height: 1px;
   overflow: hidden;
 }
+
+
+/* Aviso de Novedades en la portada */
+.aviso-novedades {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 0.9rem 1.2rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: rgba(124, 158, 255, 0.08);
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.aviso-novedades a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Sección Novedades */
+#menu-novedades[hidden] {
+  display: none;
+}
+
+.nov-versiones {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.nov-version {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+}
+
+.nov-version h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.nov-version p {
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+}
+
+.nov-audios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.nov-audios button {
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.nov-audios button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.nov-audios button:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
+#nov-player {
+  width: 100%;
+  max-width: 28rem;
+  margin-top: 1.5rem;
+}
+
+/* Calificar y comentar un proyecto */
+.fb-proyecto {
+  margin-top: 0.75rem;
+}
+
+.fb-proyecto summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.fb-proyecto[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+.fb-proyecto .fb-form {
+  margin-top: 0.5rem;
+}
+
+.fb-form h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.fb-form .fb-ayuda {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
