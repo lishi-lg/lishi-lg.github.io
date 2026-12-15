@@ -52,7 +52,7 @@ async function loadProfile() {
   return links;
 }
 
-function createProjectCard(project, links) {
+function createProjectCard(project, links, projectId) {
   const card = document.createElement("article");
   card.className = "project-card";
 
@@ -84,8 +84,139 @@ function createProjectCard(project, links) {
   pintarTexto(desc, project.description || "", links, { parrafos: false });
   body.appendChild(desc);
 
+  // debajo de cada proyecto, el mismo bloque de estrellas y comentario que en los tutoriales
+  // (en la vista previa un proyecto oculto no se puede valorar: la regla solo admite proyectos visibles)
+  if (!project.oculto) body.appendChild(crearOpinionProyecto(project, projectId));
+
   card.appendChild(body);
   return card;
+}
+
+// ================== OPINIÓN DE UN PROYECTO: ESTRELLAS Y COMENTARIO ==================
+// Se guarda en la colección proj_feedback (solo se puede escribir; la lee únicamente el panel de Leslie).
+// Mismos frenos que en los tutoriales: casilla trampa, 30 s entre envíos y tope de 500 caracteres.
+const PFB_ESPERA_MS = 30000;
+const ESTRELLAS_TEXTO = [
+  "1 estrella, mala",
+  "2 estrellas, regular",
+  "3 estrellas, bien",
+  "4 estrellas, muy bien",
+  "5 estrellas, excelente"
+];
+
+function crearOpinionProyecto(proyecto, projectId) {
+  const detalles = document.createElement("details");
+  detalles.className = "fb-proyecto";
+
+  const resumen = document.createElement("summary");
+  resumen.textContent = "Calificar y comentar este proyecto";
+  detalles.appendChild(resumen);
+
+  const form = document.createElement("form");
+  form.className = "fb-form";
+  form.noValidate = true;
+
+  const titulo = document.createElement("h4");
+  titulo.textContent = "Tu opinión sobre: " + (proyecto.title || "este proyecto");
+  form.appendChild(titulo);
+
+  const ayuda = document.createElement("p");
+  ayuda.className = "fb-ayuda";
+  ayuda.textContent = "Solo la leo yo. No te pido nombre ni correo.";
+  form.appendChild(ayuda);
+
+  const grupo = document.createElement("fieldset");
+  grupo.className = "fb-estrellas";
+  const leyenda = document.createElement("legend");
+  leyenda.textContent = "Valoración de 1 a 5 estrellas";
+  grupo.appendChild(leyenda);
+  const nombreEstrellas = "estrellas-" + projectId;
+  ESTRELLAS_TEXTO.forEach((texto, i) => {
+    const etiqueta = document.createElement("label");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = nombreEstrellas;
+    radio.value = String(i + 1);
+    etiqueta.append(radio, document.createTextNode(" " + texto));
+    grupo.appendChild(etiqueta);
+  });
+  form.appendChild(grupo);
+
+  const etiquetaComentario = document.createElement("label");
+  etiquetaComentario.textContent = "Comentario (opcional, hasta 500 caracteres)";
+  const comentario = document.createElement("textarea");
+  comentario.rows = 4;
+  comentario.maxLength = 500;
+  etiquetaComentario.appendChild(comentario);
+  form.appendChild(etiquetaComentario);
+
+  const trampa = document.createElement("div");
+  trampa.className = "fb-trampa";
+  trampa.setAttribute("aria-hidden", "true");
+  const trampaEtiqueta = document.createElement("label");
+  trampaEtiqueta.append(document.createTextNode("No rellenes este campo "));
+  const trampaCampo = document.createElement("input");
+  trampaCampo.type = "text";
+  trampaCampo.tabIndex = -1;
+  trampaCampo.autocomplete = "off";
+  trampaEtiqueta.appendChild(trampaCampo);
+  trampa.appendChild(trampaEtiqueta);
+  form.appendChild(trampa);
+
+  const enviar = document.createElement("button");
+  enviar.type = "submit";
+  enviar.textContent = "Enviar opinión";
+  form.appendChild(enviar);
+
+  const estado = document.createElement("p");
+  estado.className = "status-msg";
+  estado.setAttribute("role", "status");
+  form.appendChild(estado);
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const marcada = form.querySelector('input[name="' + nombreEstrellas + '"]:checked');
+    if (!marcada) {
+      estado.textContent = "Elige de 1 a 5 estrellas antes de enviar.";
+      form.querySelector('input[name="' + nombreEstrellas + '"]').focus();
+      return;
+    }
+    // casilla trampa: un bot la rellena; se responde como si fuera bien y no se guarda nada
+    if (trampaCampo.value) {
+      estado.textContent = "Gracias, tu opinión se ha enviado.";
+      form.reset();
+      return;
+    }
+    let ultimo = 0;
+    try { ultimo = Number(localStorage.getItem("pfb_ultimo")) || 0; } catch (_) { /* sin almacenamiento: no hay límite local */ }
+    const faltan = Math.ceil((ultimo + PFB_ESPERA_MS - Date.now()) / 1000);
+    if (faltan > 0) {
+      estado.textContent = "Espera " + faltan + " segundos antes de enviar otra opinión.";
+      return;
+    }
+    enviar.disabled = true;
+    estado.textContent = "Enviando…";
+    try {
+      await addDoc(collection(db, "proj_feedback"), {
+        projectId: projectId,
+        projectTitle: proyecto.title || "",
+        stars: Number(marcada.value),
+        comment: comentario.value.trim().slice(0, 500),
+        createdAt: serverTimestamp()
+      });
+      try { localStorage.setItem("pfb_ultimo", String(Date.now())); } catch (_) { /* nada */ }
+      form.reset();
+      estado.textContent = "Gracias, tu opinión se ha enviado.";
+    } catch (err) {
+      console.error("Error enviando la opinión del proyecto:", err);
+      estado.textContent = "No se pudo enviar ahora. Inténtalo de nuevo en un rato.";
+    } finally {
+      enviar.disabled = false;
+    }
+  });
+
+  detalles.appendChild(form);
+  return detalles;
 }
 
 async function loadProjects(links) {
@@ -100,7 +231,7 @@ async function loadProjects(links) {
   docsProy.forEach((docSnap) => {
     const proyecto = docSnap.data();
     if (VISTA_PREVIA && proyecto.oculto) proyecto.title = (proyecto.title || proyecto.link || "") + " (oculto)";
-    grid.appendChild(createProjectCard(proyecto, links));
+    grid.appendChild(createProjectCard(proyecto, links, docSnap.id));
   });
 }
 
@@ -179,11 +310,13 @@ let capitulosPorTutorial = {};
 async function loadCategorias() {
   const grid = document.getElementById("tut-grid");
   const [todasCats, arbol] = await Promise.all([leerColeccion("tut_categories"), cargarArbol()]);
-  const docsCats = todasCats.filter(esVisible).filter((d) => VISTA_PREVIA || arbol.tuts.some((t) => t.data().categoryId === d.id));
+  // La categoría de Novedades no sale en Mis tutoriales: tiene su propia sección (abajo).
+  catNovedades = todasCats.find((d) => d.data().novedades === true && esVisible(d)) || null;
+  const docsCats = todasCats.filter(esVisible).filter((d) => d.data().novedades !== true)
+    .filter((d) => VISTA_PREVIA || arbol.tuts.some((t) => t.data().categoryId === d.id));
 
   if (!docsCats.length) {
     document.getElementById("tut-empty").hidden = false;
-    return;
   }
 
   docsCats.forEach((docSnap) => {
@@ -206,6 +339,109 @@ async function loadCategorias() {
     card.appendChild(body);
     grid.appendChild(card);
   });
+
+  await pintarNovedades(arbol);
+}
+
+// ================== NOVEDADES ==================
+// Sección aparte del tutorial de iniciación: cada versión nueva se suma aquí sin regrabar el resto.
+// Los datos son los mismos del tutorial (tut_categories > tut_tutorials > tut_chapters);
+// la categoría que lleva "novedades: true" es la que alimenta esta sección, y no aparece en Mis tutoriales.
+let catNovedades = null;
+
+async function pintarNovedades(arbol) {
+  const menu = document.getElementById("menu-novedades");
+  const aviso = document.getElementById("aviso-novedades");
+  const intro = document.getElementById("nov-intro");
+  const avisoSeccion = document.getElementById("nov-aviso");
+  const contenedor = document.getElementById("nov-versiones");
+  const vacio = document.getElementById("nov-vacio");
+  const titulo = document.getElementById("nov-titulo");
+  contenedor.replaceChildren();
+
+  if (!catNovedades) {
+    menu.hidden = true;
+    aviso.hidden = true;
+    vacio.hidden = false;
+    return;
+  }
+
+  const c = catNovedades.data();
+  titulo.textContent = (c.title || "Novedades de Puerto Bravo") + marcaOculto(catNovedades);
+  pintarTexto(intro, c.intro || "", enlacesPerfil);
+  avisoSeccion.hidden = !c.aviso;
+  avisoSeccion.textContent = c.aviso || "";
+
+  const versiones = arbol.tuts.filter((d) => d.data().categoryId === catNovedades.id);
+  const capsDe = (id) => arbol.caps.filter((k) => k.data().tutorialId === id);
+  const conAudio = versiones.some((v) => capsDe(v.id).some((k) => k.data().audioUrl));
+
+  versiones.forEach((v) => {
+    const d = v.data();
+    const art = document.createElement("article");
+    art.className = "nov-version";
+
+    const h3 = document.createElement("h3");
+    h3.textContent = (d.title || "") + marcaOculto(v);
+    art.appendChild(h3);
+
+    if (d.description) {
+      const p = document.createElement("p");
+      pintarTexto(p, d.description, enlacesPerfil, { parrafos: false });
+      art.appendChild(p);
+    }
+
+    const suyos = capsDe(v.id);
+    if (suyos.length) {
+      const lista = document.createElement("ul");
+      lista.className = "nov-audios";
+      suyos.forEach((k) => {
+        const kd = k.data();
+        const li = document.createElement("li");
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.textContent = (kd.title || "Audio") + marcaOculto(k);
+        if (kd.audioUrl) {
+          boton.addEventListener("click", () => {
+            const reproductor = document.getElementById("nov-player");
+            reproductor.src = kd.audioUrl;
+            reproductor.load();
+            document.getElementById("nov-estado").textContent = "Audio cargado: " + (kd.title || "") + ". Dale a reproducir en el reproductor.";
+            reproductor.focus();
+          });
+        } else {
+          boton.disabled = true;
+          boton.append(document.createTextNode(" (audio pendiente)"));
+        }
+        li.appendChild(boton);
+        lista.appendChild(li);
+      });
+      art.appendChild(lista);
+    } else if (VISTA_PREVIA) {
+      const p = document.createElement("p");
+      p.className = "empty-msg";
+      p.textContent = "Esta versión todavía no tiene audios.";
+      art.appendChild(p);
+    }
+
+    contenedor.appendChild(art);
+  });
+
+  vacio.hidden = versiones.length > 0;
+  // el menú y el aviso de la portada solo salen cuando hay algo que escuchar (o en la vista previa)
+  menu.hidden = !(conAudio || VISTA_PREVIA);
+  aviso.hidden = !(conAudio || VISTA_PREVIA);
+  if (!aviso.hidden) {
+    aviso.replaceChildren();
+    aviso.append(document.createTextNode(
+      "Nuevo: hay una sección de Novedades de Puerto Bravo en audio, aparte del tutorial de iniciación. " +
+      "Ahí cuento lo que trae cada versión, empezando por la 1.8.7. "
+    ));
+    const enlace = document.createElement("a");
+    enlace.href = "#novedades";
+    enlace.textContent = "Ir a Novedades";
+    aviso.appendChild(enlace);
+  }
 }
 
 function llenarCapitulos(tutorialId) {
