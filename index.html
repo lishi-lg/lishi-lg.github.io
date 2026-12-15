@@ -17,6 +17,7 @@
         <li><a href="#inicio">Inicio</a></li>
         <li><a href="#proyectos">Mis proyectos</a></li>
         <li><a href="#tutoriales">Mis tutoriales</a></li>
+        <li id="menu-novedades" hidden><a href="#novedades">Novedades</a></li>
         <li><a href="#sobre-mi">Sobre mí</a></li>
       </ul>
     </nav>
@@ -27,6 +28,7 @@
       <img id="profile-photo" class="profile-photo" src="" alt="Foto de perfil" hidden />
       <h1 id="profile-name" tabindex="-1">El mundo de Lishi</h1>
       <p id="profile-tagline" class="tagline"></p>
+      <p id="aviso-novedades" class="aviso-novedades" hidden></p>
     </section>
 
     <section id="proyectos" class="section vista" aria-labelledby="proyectos-titulo" hidden>
@@ -39,6 +41,16 @@
       <h2 id="tut-titulo" tabindex="-1">Mis tutoriales</h2>
       <div id="tut-grid" class="projects-grid"></div>
       <p id="tut-empty" class="empty-msg" hidden>Todavía no hay tutoriales publicados.</p>
+    </section>
+
+    <section id="novedades" class="section vista" aria-labelledby="nov-titulo" hidden>
+      <h2 id="nov-titulo" tabindex="-1">Novedades de Puerto Bravo</h2>
+      <div id="nov-intro" class="bio"></div>
+      <p id="nov-aviso" class="aviso" hidden></p>
+      <div id="nov-versiones" class="nov-versiones"></div>
+      <p id="nov-vacio" class="empty-msg" hidden>Todavía no hay novedades publicadas.</p>
+      <audio id="nov-player" controls preload="none"></audio>
+      <p id="nov-estado" role="status" class="status-msg"></p>
     </section>
 
     <section id="tutorial" class="section vista" aria-labelledby="cat-titulo" hidden>
