@@ -343,6 +343,7 @@ const cargarCategorias = hacerCrud({
     intro: document.getElementById("cat-intro").value,
     aviso: document.getElementById("cat-aviso").value,
     order: Number(document.getElementById("cat-order").value) || 0,
+    novedades: document.getElementById("cat-novedades").checked,
     oculto: document.getElementById("cat-oculto").checked
   }),
   rellenarFormulario: (c) => {
@@ -350,9 +351,16 @@ const cargarCategorias = hacerCrud({
     document.getElementById("cat-intro").value = c.intro || "";
     document.getElementById("cat-aviso").value = c.aviso || "";
     document.getElementById("cat-order").value = c.order ?? 0;
+    document.getElementById("cat-novedades").checked = !!c.novedades;
     document.getElementById("cat-oculto").checked = !!c.oculto;
   },
-  textoFila: (c) => ({ titulo: (c.title || "") + (c.oculto ? " (Oculto)" : ""), detalle: c.aviso ? "Con aviso: " + c.aviso : "" }),
+  textoFila: (c) => ({
+    titulo: (c.title || "") + (c.oculto ? " (Oculto)" : ""),
+    detalle: [
+      c.novedades ? "Sección Novedades" : "",
+      c.aviso ? "Con aviso: " + c.aviso : ""
+    ].filter(Boolean).join(". ")
+  }),
   trasGuardar: () => refrescarSelectsTutoriales()
 });
 
@@ -571,8 +579,99 @@ onAuthStateChanged(auth, async (user) => {
   cargarOpiniones();
 });
 
+// ================== OPINIONES DE LOS PROYECTOS (colección proj_feedback) ==================
+// Mismo patrón que las opiniones de los tutoriales: solo se leen aquí, con la sesión abierta.
+let pfbDocs = [];
+let pfbProyectos = [];
+
+function pfbTituloProyecto(id, guardado) {
+  const p = pfbProyectos.find((x) => x.id === id);
+  return p ? (p.title || "(sin título)") : (guardado || "Proyecto que ya no existe");
+}
+
+function pfbPintar() {
+  const media = (arr) => (arr.length ? (arr.reduce((s, d) => s + d.stars, 0) / arr.length).toFixed(1).replace(".", ",") : "sin datos");
+  document.getElementById("pfb-resumen").textContent = pfbDocs.length
+    ? pfbDocs.length + (pfbDocs.length === 1 ? " opinión" : " opiniones") + ", " + pfbDocs.filter((d) => d.comment).length + " con comentario."
+    : "Todavía no hay opiniones de proyectos.";
+
+  const porProyecto = {};
+  pfbDocs.forEach((d) => { (porProyecto[d.projectId] = porProyecto[d.projectId] || []).push(d); });
+  const cuerpo = document.querySelector("#pfb-tabla tbody");
+  cuerpo.replaceChildren(...Object.keys(porProyecto).map((id) => {
+    const arr = porProyecto[id];
+    const tr = document.createElement("tr");
+    const celdas = [pfbTituloProyecto(id, arr[0].projectTitle), String(arr.length), media(arr), ...[5, 4, 3, 2, 1].map((n) => String(arr.filter((d) => d.stars === n).length))];
+    celdas.forEach((txt, i) => {
+      const td = document.createElement(i === 0 ? "th" : "td");
+      if (i === 0) td.scope = "row";
+      td.textContent = txt;
+      tr.appendChild(td);
+    });
+    return tr;
+  }));
+  document.getElementById("pfb-tabla").hidden = !pfbDocs.length;
+
+  const ul = document.getElementById("pfb-lista");
+  ul.replaceChildren(...pfbDocs.map((d) => {
+    const li = document.createElement("li");
+    li.className = "fb-item";
+    const cab = document.createElement("p");
+    cab.textContent = d.stars + (d.stars === 1 ? " estrella" : " estrellas") + ". " + pfbTituloProyecto(d.projectId, d.projectTitle) + ". " + fbFecha(d.createdAt);
+    li.appendChild(cab);
+    const cuerpoTxt = document.createElement("p");
+    cuerpoTxt.textContent = d.comment || "Sin comentario.";
+    li.appendChild(cuerpoTxt);
+    const borrar = document.createElement("button");
+    borrar.type = "button";
+    borrar.className = "btn-eliminar";
+    borrar.textContent = "Eliminar";
+    borrar.setAttribute("aria-label", "Eliminar la opinión de " + d.stars + (d.stars === 1 ? " estrella" : " estrellas") + " del " + fbFecha(d.createdAt));
+    borrar.addEventListener("click", async () => {
+      if (!confirm("¿Eliminar esta opinión?")) return;
+      const estado = document.getElementById("pfb-admin-status");
+      try {
+        await deleteDoc(doc(db, "proj_feedback", d.id));
+        pfbDocs = pfbDocs.filter((x) => x.id !== d.id);
+        pfbPintar();
+        estado.textContent = "Opinión eliminada.";
+        document.getElementById("pfb-lista-titulo").focus();
+      } catch (err) {
+        console.error(err);
+        estado.textContent = "No se pudo eliminar. Inténtalo de nuevo.";
+      }
+    });
+    li.appendChild(borrar);
+    return li;
+  }));
+  document.getElementById("pfb-lista-titulo").tabIndex = -1;
+}
+
+async function cargarOpinionesProyectos() {
+  const estado = document.getElementById("pfb-admin-status");
+  estado.textContent = "Cargando opiniones de los proyectos…";
+  try {
+    const [snapFb, snapProy] = await Promise.all([
+      getDocs(query(collection(db, "proj_feedback"), orderBy("createdAt", "desc"))),
+      getDocs(collection(db, "projects"))
+    ]);
+    pfbDocs = snapFb.docs.map((d) => ({ id: d.id, ...d.data() }));
+    pfbProyectos = snapProy.docs.map((d) => ({ id: d.id, ...d.data() }));
+    pfbPintar();
+    estado.textContent = "Opiniones de proyectos cargadas.";
+  } catch (err) {
+    console.error("Error cargando las opiniones de los proyectos:", err);
+    estado.textContent = err && err.code === "permission-denied"
+      ? "No tienes permiso para leer las opiniones de los proyectos: faltan las reglas de Firestore de proj_feedback."
+      : "No se pudieron cargar las opiniones de los proyectos.";
+  }
+}
+
+document.getElementById("pfb-actualizar").addEventListener("click", cargarOpinionesProyectos);
+onAuthStateChanged(auth, (user) => { if (user) cargarOpinionesProyectos(); });
+
 // ================== VISITAS ==================
-const NOMBRES_VISTAS = { inicio: "Inicio", proyectos: "Mis proyectos", tutoriales: "Mis tutoriales", "sobre-mi": "Sobre mí" };
+const NOMBRES_VISTAS = { inicio: "Inicio", proyectos: "Mis proyectos", tutoriales: "Mis tutoriales", novedades: "Novedades", "sobre-mi": "Sobre mí" };
 
 function diaLima(desplazamiento) {
   const f = new Date(Date.now() - desplazamiento * 86400000);
