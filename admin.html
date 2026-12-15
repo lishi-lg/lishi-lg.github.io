@@ -95,6 +95,7 @@
         <textarea id="cat-aviso" rows="2" placeholder="Aviso (opcional, ej. la voz de los audios está creada con IA)"></textarea>
         <input type="number" id="cat-order" placeholder="Orden (0, 1, 2...)" value="0" />
         <label class="check"><input type="checkbox" id="cat-oculto" /> Ocultar (borrador: no se ve en la página pública)</label>
+        <label class="check"><input type="checkbox" id="cat-novedades" /> Esta es la sección de Novedades (sale en el menú como "Novedades", aparte de Mis tutoriales)</label>
         <button type="submit" id="cat-submit">Agregar</button>
         <button type="button" id="cat-cancel" class="btn-secundario" hidden>Cancelar la edición</button>
       </form>
@@ -162,6 +163,31 @@
       </table>
       <h3 id="fb-lista-titulo">Comentarios</h3>
       <ul id="fb-lista" class="fb-lista" aria-labelledby="fb-lista-titulo"></ul>
+    </div>
+    <div class="admin-block">
+      <h2 id="pfb-admin-titulo" tabindex="-1">Opiniones de los proyectos</h2>
+      <p class="ayuda">Estrellas y comentarios que deja la gente debajo de cada proyecto. Solo se ven aquí.</p>
+      <button type="button" id="pfb-actualizar">Actualizar</button>
+      <p id="pfb-admin-status" class="status-msg" role="status"></p>
+      <p id="pfb-resumen"></p>
+      <table id="pfb-tabla" class="fb-tabla">
+        <caption>Resumen por proyecto</caption>
+        <thead>
+          <tr>
+            <th scope="col">Proyecto</th>
+            <th scope="col">Opiniones</th>
+            <th scope="col">Media</th>
+            <th scope="col">5 estrellas</th>
+            <th scope="col">4</th>
+            <th scope="col">3</th>
+            <th scope="col">2</th>
+            <th scope="col">1</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <h3 id="pfb-lista-titulo">Comentarios</h3>
+      <ul id="pfb-lista" class="fb-lista" aria-labelledby="pfb-lista-titulo"></ul>
     </div>
     <div class="admin-block">
       <h2 id="vis-titulo" tabindex="-1">Visitas a la página</h2>
